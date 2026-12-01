@@ -1,9 +1,0 @@
-node_modules
-.git
-.env
-.env.*
-!.env.example
-data
-uploads
-test
-*.log

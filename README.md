@@ -2,54 +2,49 @@
 
 Aplicação web leve em Node.js para cadastrar representantes comerciais (com múltiplos telefones e múltiplos e-mails por representante) e enviar planilhas para todos via **E-mail (Microsoft Graph API)** e **WhatsApp (Evolution API)**.
 
-## Requisitos
-- Node.js 18+ (testado em Node.js 24) ou Docker
+## Requisitos (Servidor Windows)
+- **Node.js 18+** (recomendado Node.js 22 ou 24 LTS — https://nodejs.org/)
+- **Git** (opcional, para clonar/atualizar o repositório)
 
-## Execução Local
+## Instalação e Execução no Servidor Windows
 
-1. Instale as dependências:
-   ```bash
-   npm install
+1. Clone ou baixe o repositório no servidor:
+   ```powershell
+   git clone https://github.com/ArthurDuarte77/enviar-carteira-jfa.git
+   cd enviar-carteira-jfa
    ```
 
-2. Configure o arquivo `.env` a partir de `.env.example` (ou configure diretamente pela aba **Configurações** no site):
+2. Copie `.env.example` para `.env` e preencha suas credenciais (ou preencha direto pela aba **Configurações** do site após iniciar):
+   ```powershell
+   copy .env.example .env
+   ```
    - **Microsoft Graph (`GRAPH_*`)**: Tenant ID, Client ID, Client Secret, Caixa de envio (`GRAPH_SEND_MAILBOX`).
    - **Evolution API (`EVOLUTION_*`)**: `EVOLUTION_API_URL`, `EVOLUTION_API_KEY`, `EVOLUTION_INSTANCE`.
 
-3. Inicie o servidor:
-   ```bash
+3. Inicie dando dois cliques em **`iniciar.bat`** (ele instala as dependências na primeira execução e sobe o servidor) ou manualmente pelo terminal:
+   ```powershell
+   npm install --omit=dev
    npm start
    ```
 
-4. Acesse no navegador: `http://localhost:3000`.
+4. Acesse no navegador:
+   - No próprio servidor: `http://localhost:3000`
+   - De outros computadores na rede da JFA: use o endereço exibido no terminal (`http://<IP-DO-SERVIDOR>:3000`).
 
-## Deploy no Easypanel (Docker)
+### Dicas para Produção no Windows Server
 
-O repositório já possui `Dockerfile` pronto para o Easypanel:
-
-1. No Easypanel, crie um serviço **App** apontando para este repositório GitHub (`Dockerfile` na raiz).
-2. Em **Domains / Port**, configure a porta interna do container como **`3000`**.
-3. Em **Mounts (Volume persistente)**, adicione um volume montado em **`/app/data`** — isso preserva contatos, histórico de envios, uploads temporários e alterações feitas pela aba **Configurações**.
-4. Em **Environment**, adicione as variáveis (ou preencha depois na aba **Configurações** do próprio site):
-   ```env
-   GRAPH_TENANT_ID=...
-   GRAPH_CLIENT_ID=...
-   GRAPH_CLIENT_SECRET=...
-   GRAPH_SCOPE=https://graph.microsoft.com/.default
-   GRAPH_TOKEN_URL=https://login.microsoftonline.com/${GRAPH_TENANT_ID}/oauth2/v2.0/token
-   GRAPH_API=https://graph.microsoft.com/v1.0
-   GRAPH_SEND_MAILBOX=comercial3@jfaeletronicos.com
-   EVOLUTION_API_URL=https://sua-evolution.com
-   EVOLUTION_API_KEY=...
-   EVOLUTION_INSTANCE=sua-instancia
-   EVOLUTION_API_VERSION=v2
-   EVOLUTION_DELAY_MS=2500
-   DEFAULT_COUNTRY_CODE=55
-   ```
-5. Faça o **Deploy** (o container expõe `/api/health` para healthcheck).
+- **Firewall do Windows**: se outros computadores da rede forem acessar o site, libere a porta TCP `3000` (entrada) no Windows Defender Firewall.
+- **Rodar em segundo plano / iniciar com o Windows**:
+  - **Opção 1 (PM2)**:
+    ```powershell
+    npm install -g pm2
+    pm2 start server.js --name carteira-jfa
+    pm2 save
+    ```
+  - **Opção 2 (Agendador de Tarefas do Windows)**: crie uma tarefa para executar `iniciar.bat` ao inicializar o sistema (com o diretório inicial apontando para a pasta do projeto).
 
 ## Testes
 
-```bash
+```powershell
 npm test
 ```
