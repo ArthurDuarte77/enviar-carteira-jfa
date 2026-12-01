@@ -1,0 +1,16 @@
+{
+  "name": "enviar-carteira-representante",
+  "version": "1.0.0",
+  "description": "Sistema leve para gerenciar representantes (multiplos telefones e emails) e enviar planilhas via Microsoft Graph e Evolution API (WhatsApp).",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "multer": "^2.0.0"
+  }
+}

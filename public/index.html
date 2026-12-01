@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carteira de Representantes — Envio de Planilhas</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="8" y1="13" x2="16" y2="13"/>
+            <line x1="8" y1="17" x2="16" y2="17"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Carteira de Representantes</h1>
+          <p class="brand-sub">Disparo de planilhas por E-mail (Graph) e WhatsApp (Evolution)</p>
+        </div>
+      </div>
+
+      <div class="status-pills" id="header-status-pills">
+        <span class="pill pill-muted" id="pill-graph">E-mail: verificando…</span>
+        <span class="pill pill-muted" id="pill-evolution">WhatsApp: verificando…</span>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Navegação principal">
+      <div class="tabs-inner">
+        <button class="tab-btn active" data-tab="enviar">Enviar Planilha</button>
+        <button class="tab-btn" data-tab="representantes">
+          Representantes <span class="tab-count" id="tab-rep-count">0</span>
+        </button>
+        <button class="tab-btn" data-tab="historico">Histórico</button>
+        <button class="tab-btn" data-tab="config">Configurações</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- ==================== ABA: ENVIAR PLANILHA ==================== -->
+    <section class="tab-panel active" id="tab-enviar">
+      <div class="grid-enviar">
+        <div class="col-main">
+          <!-- 1. Selecionar Planilha -->
+          <div class="card">
+            <div class="card-header">
+              <span class="step-badge">1</span>
+              <div>
+                <h2>Selecionar Planilha</h2>
+                <p class="card-desc">Escolha o arquivo de planilha (.xlsx, .xls, .csv, .xlsm, .ods ou .pdf) para enviar aos representantes.</p>
+              </div>
+            </div>
+
+            <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Selecionar planilha">
+              <input type="file" id="planilha-input" accept=".xlsx,.xls,.csv,.xlsm,.ods,.pdf" hidden>
+              <div class="dropzone-empty" id="dropzone-empty">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p class="drop-title">Clique para selecionar ou arraste a planilha aqui</p>
+                <p class="drop-hint">Tamanho máximo: 25 MB · XLSX, XLS, CSV, ODS, PDF</p>
+              </div>
+
+              <div class="file-selected hidden" id="file-selected">
+                <div class="file-meta">
+                  <span class="file-ext-badge" id="file-ext-badge">XLSX</span>
+                  <div>
+                    <div class="file-name" id="file-name"></div>
+                    <div class="file-size" id="file-size"></div>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-change-file">Trocar arquivo</button>
+              </div>
+            </div>
+
+            <div class="csv-preview hidden" id="csv-preview">
+              <div class="csv-preview-title">Prévia rápida do CSV (primeiras linhas)</div>
+              <div class="table-scroll" id="csv-preview-table"></div>
+            </div>
+          </div>
+
+          <!-- 2. Canais e Mensagem -->
+          <div class="card">
+            <div class="card-header">
+              <span class="step-badge">2</span>
+              <div>
+                <h2>Canais e Mensagem</h2>
+                <p class="card-desc">Defina por quais canais enviar e personalize o texto (variáveis disponíveis: <code>{{nome}}</code>, <code>{{arquivo}}</code>, <code>{{regiao}}</code>, <code>{{data}}</code>).</p>
+              </div>
+            </div>
+
+            <div class="channels-row">
+              <label class="channel-box">
+                <input type="checkbox" id="chk-canal-email" checked>
+                <div>
+                  <div class="channel-title">Enviar por E-mail (Microsoft Graph)</div>
+                  <div class="channel-sub" id="lbl-graph-mailbox">Remetente: —</div>
+                </div>
+              </label>
+
+              <label class="channel-box">
+                <input type="checkbox" id="chk-canal-whatsapp" checked>
+                <div>
+                  <div class="channel-title">Enviar por WhatsApp (Evolution API)</div>
+                  <div class="channel-sub" id="lbl-evo-instance">Instância: não configurada</div>
+                </div>
+              </label>
+            </div>
+
+            <div class="vars-bar">
+              <span>Inserir variável:</span>
+              <button type="button" class="chip-btn" data-var="{{nome}}">{{nome}}</button>
+              <button type="button" class="chip-btn" data-var="{{arquivo}}">{{arquivo}}</button>
+              <button type="button" class="chip-btn" data-var="{{regiao}}">{{regiao}}</button>
+              <button type="button" class="chip-btn" data-var="{{data}}">{{data}}</button>
+            </div>
+
+            <div id="group-email-fields">
+              <div class="form-group">
+                <label for="input-assunto">Assunto do E-mail</label>
+                <input type="text" id="input-assunto" placeholder="Planilha de Carteira Atualizada - {{arquivo}}">
+              </div>
+
+              <div class="form-group">
+                <label for="input-email-body">Mensagem do E-mail</label>
+                <textarea id="input-email-body" rows="5"></textarea>
+              </div>
+            </div>
+
+            <div id="group-whatsapp-fields">
+              <div class="form-group">
+                <label for="input-whatsapp-caption">Legenda do arquivo no WhatsApp</label>
+                <textarea id="input-whatsapp-caption" rows="2"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Lateral: 3. Destinatários e Botão Enviar -->
+        <aside class="col-side">
+          <div class="card sticky-card">
+            <div class="card-header">
+              <span class="step-badge">3</span>
+              <div>
+                <h2>Destinatários e Envio</h2>
+                <p class="card-desc">A planilha será enviada para todos os e-mails e/ou telefones dos representantes selecionados.</p>
+              </div>
+            </div>
+
+            <div class="summary-stats" id="dispatch-summary-stats">
+              <div class="stat-box">
+                <strong id="stat-reps">0</strong>
+                <span>Representantes</span>
+              </div>
+              <div class="stat-box">
+                <strong id="stat-emails">0</strong>
+                <span>E-mails</span>
+              </div>
+              <div class="stat-box">
+                <strong id="stat-phones">0</strong>
+                <span>Telefones</span>
+              </div>
+            </div>
+
+            <div class="mode-switch">
+              <label class="radio-row">
+                <input type="radio" name="recipient-mode" value="all" checked>
+                <span>Todos os representantes ativos</span>
+              </label>
+              <label class="radio-row">
+                <input type="radio" name="recipient-mode" value="custom">
+                <span>Selecionar manualmente</span>
+              </label>
+            </div>
+
+            <div class="custom-recipients hidden" id="custom-recipients-box">
+              <div class="custom-rec-toolbar">
+                <input type="search" id="custom-rec-search" placeholder="Filtrar representante…">
+                <div class="custom-rec-actions">
+                  <button type="button" class="link-btn" id="btn-rec-select-all">Marcar todos</button>
+                  <button type="button" class="link-btn" id="btn-rec-clear-all">Limpar</button>
+                </div>
+              </div>
+              <div class="custom-rec-list" id="custom-rec-list"></div>
+            </div>
+
+            <div class="alert alert-warning hidden" id="send-readiness-hint"></div>
+
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-enviar-planilha">
+              Enviar Planilha para Representantes
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Painel ao Vivo do Envio Atual -->
+      <div class="card hidden" id="live-dispatch-card">
+        <div class="live-header">
+          <div>
+            <h2 id="live-title">Acompanhamento do Envio</h2>
+            <p class="card-desc" id="live-subtitle"></p>
+          </div>
+          <div class="live-actions">
+            <button type="button" class="btn btn-danger btn-sm hidden" id="btn-cancel-dispatch">Cancelar envio</button>
+            <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-retry-dispatch">Reenviar falhas</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar">
+            <div class="progress-fill" id="live-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="progress-stats" id="live-progress-stats"></div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Representante</th>
+                <th>Canal</th>
+                <th>Destino</th>
+                <th>Status</th>
+                <th>Detalhe</th>
+              </tr>
+            </thead>
+            <tbody id="live-items-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA: REPRESENTANTES ==================== -->
+    <section class="tab-panel" id="tab-representantes">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="search" id="rep-search" class="search-input" placeholder="Buscar por nome, região, telefone ou e-mail…">
+            <select id="rep-filter-status" class="select-sm">
+              <option value="all">Todos</option>
+              <option value="active">Somente ativos</option>
+              <option value="inactive">Somente inativos</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn btn-secondary" id="btn-import-csv">Importar CSV</button>
+            <button type="button" class="btn btn-primary" id="btn-new-rep">+ Novo Representante</button>
+          </div>
+        </div>
+
+        <div class="empty-state hidden" id="rep-empty-state">
+          <p>Nenhum representante cadastrado ainda.</p>
+          <button type="button" class="btn btn-primary" id="btn-empty-new-rep">Cadastrar primeiro representante</button>
+        </div>
+
+        <div class="table-scroll" id="rep-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Representante</th>
+                <th>Telefones (WhatsApp)</th>
+                <th>E-mails</th>
+                <th>Status</th>
+                <th class="text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="rep-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA: HISTÓRICO ==================== -->
+    <section class="tab-panel" id="tab-historico">
+      <div class="card">
+        <div class="toolbar">
+          <div>
+            <h2>Histórico de Envios</h2>
+            <p class="card-desc">Últimos envios realizados e detalhamento por destinatário.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-history">Atualizar</button>
+        </div>
+
+        <div class="empty-state hidden" id="history-empty-state">
+          <p>Nenhum envio realizado ainda.</p>
+        </div>
+
+        <div class="history-list" id="history-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA: CONFIGURAÇÕES ==================== -->
+    <section class="tab-panel" id="tab-config">
+      <div class="grid-config">
+        <!-- Microsoft Graph Config -->
+        <form class="card" id="form-config-graph">
+          <div class="config-card-head">
+            <div>
+              <h2>E-mail · Microsoft Graph API</h2>
+              <p class="card-desc">Credenciais do aplicativo Azure/Entra ID para envio por e-mail.</p>
+            </div>
+            <span class="pill pill-muted" id="cfg-graph-badge">Verificando…</span>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-graph-mailbox">Caixa de envio (GRAPH_SEND_MAILBOX)</label>
+            <input type="email" id="cfg-graph-mailbox" required placeholder="comercial3@jfaeletronicos.com">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-graph-tenant">Tenant ID (GRAPH_TENANT_ID)</label>
+              <input type="text" id="cfg-graph-tenant" required>
+            </div>
+            <div class="form-group">
+              <label for="cfg-graph-client">Client ID (GRAPH_CLIENT_ID)</label>
+              <input type="text" id="cfg-graph-client" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-graph-secret">
+              Client Secret (GRAPH_CLIENT_SECRET)
+              <span class="secret-status" id="cfg-graph-secret-status"></span>
+            </label>
+            <input type="password" id="cfg-graph-secret" autocomplete="new-password" placeholder="Deixe vazio para manter o atual">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-graph-scope">Scope (GRAPH_SCOPE)</label>
+              <input type="text" id="cfg-graph-scope">
+            </div>
+            <div class="form-group">
+              <label for="cfg-graph-api">Graph API URL (GRAPH_API)</label>
+              <input type="text" id="cfg-graph-api">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-graph-token-url">Token URL (GRAPH_TOKEN_URL)</label>
+            <input type="text" id="cfg-graph-token-url">
+          </div>
+
+          <div class="card-actions">
+            <button type="submit" class="btn btn-primary">Salvar Config. E-mail</button>
+            <button type="button" class="btn btn-secondary" id="btn-test-graph">Testar Conexão Graph</button>
+          </div>
+
+          <div class="test-result hidden" id="graph-test-result"></div>
+
+          <div class="inline-test-box">
+            <label for="input-test-email">Enviar e-mail de teste para:</label>
+            <div class="inline-test-row">
+              <input type="email" id="input-test-email" placeholder="seuemail@dominio.com">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-send-test-email">Enviar Teste</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Evolution API Config -->
+        <form class="card" id="form-config-evolution">
+          <div class="config-card-head">
+            <div>
+              <h2>WhatsApp · Evolution API</h2>
+              <p class="card-desc">Conexão com sua instância Evolution para disparo das planilhas no WhatsApp.</p>
+            </div>
+            <span class="pill pill-muted" id="cfg-evo-badge">Verificando…</span>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-evo-url">URL base da Evolution API (EVOLUTION_API_URL)</label>
+            <input type="url" id="cfg-evo-url" placeholder="https://evolution.seudominio.com.br">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-evo-instance">Nome da Instância (EVOLUTION_INSTANCE)</label>
+              <input type="text" id="cfg-evo-instance" placeholder="comercial">
+            </div>
+            <div class="form-group">
+              <label for="cfg-evo-version">Versão da API (EVOLUTION_API_VERSION)</label>
+              <select id="cfg-evo-version">
+                <option value="v2">Evolution v2 (padrão)</option>
+                <option value="v1">Evolution v1 (legado mediaMessage)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cfg-evo-apikey">
+              API Key (EVOLUTION_API_KEY)
+              <span class="secret-status" id="cfg-evo-key-status"></span>
+            </label>
+            <input type="password" id="cfg-evo-apikey" autocomplete="new-password" placeholder="Deixe vazio para manter a atual">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="cfg-evo-delay">Intervalo entre envios (ms)</label>
+              <input type="number" id="cfg-evo-delay" min="0" max="60000" step="250" value="2500">
+              <small class="field-hint">Recomendado: 2000 a 4000 ms para evitar bloqueios.</small>
+            </div>
+            <div class="form-group">
+              <label for="cfg-country-code">DDI padrão (DEFAULT_COUNTRY_CODE)</label>
+              <input type="text" id="cfg-country-code" value="55" placeholder="55">
+              <small class="field-hint">Adicionado automaticamente a números BR sem DDI.</small>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button type="submit" class="btn btn-primary">Salvar Config. WhatsApp</button>
+            <button type="button" class="btn btn-secondary" id="btn-test-evolution">Testar Conexão Evolution</button>
+          </div>
+
+          <div class="test-result hidden" id="evolution-test-result"></div>
+
+          <div class="inline-test-box">
+            <label for="input-test-whatsapp">Enviar mensagem de teste no WhatsApp para:</label>
+            <div class="inline-test-row">
+              <input type="text" id="input-test-whatsapp" placeholder="(31) 99999-8888">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-send-test-whatsapp">Enviar Teste</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: REPRESENTANTE ==================== -->
+  <div class="modal-backdrop hidden" id="modal-rep" role="dialog" aria-modal="true" aria-labelledby="modal-rep-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-rep-title">Novo Representante</h3>
+        <button type="button" class="icon-btn" id="btn-close-rep-modal" aria-label="Fechar">&times;</button>
+      </div>
+
+      <form id="form-rep">
+        <input type="hidden" id="rep-id">
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="rep-nome">Nome do Representante / Empresa *</label>
+            <input type="text" id="rep-nome" required placeholder="Ex: João Silva Representações">
+          </div>
+          <div class="form-group">
+            <label for="rep-regiao">Região / Código (opcional)</label>
+            <input type="text" id="rep-regiao" placeholder="Ex: MG / Sul">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="rep-ativo" checked>
+            <span>Representante ativo (recebe envios gerais)</span>
+          </label>
+        </div>
+
+        <div class="multi-section">
+          <div class="multi-header">
+            <h4>Telefones / WhatsApp</h4>
+            <button type="button" class="btn btn-secondary btn-xs" id="btn-add-phone">+ Adicionar telefone</button>
+          </div>
+          <div id="rep-phones-list" class="multi-list"></div>
+        </div>
+
+        <div class="multi-section">
+          <div class="multi-header">
+            <h4>E-mails</h4>
+            <button type="button" class="btn btn-secondary btn-xs" id="btn-add-email">+ Adicionar e-mail</button>
+          </div>
+          <div id="rep-emails-list" class="multi-list"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="rep-obs">Observações (opcional)</label>
+          <input type="text" id="rep-obs" placeholder="Ex: Enviar sempre com cópia para o financeiro">
+        </div>
+
+        <div class="alert alert-danger hidden" id="rep-form-error"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-rep-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-rep">Salvar Representante</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IMPORTAR CSV ==================== -->
+  <div class="modal-backdrop hidden" id="modal-import" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-import-title">Importar Representantes em Lote (CSV)</h3>
+        <button type="button" class="icon-btn" id="btn-close-import-modal" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="card-desc">
+          Cole linhas no formato: <code>nome;regiao;telefones;emails</code> (use <code>|</code> para separar múltiplos telefones ou e-mails do mesmo representante).
+        </p>
+        <div class="form-group">
+          <label for="import-csv-text">Dados CSV</label>
+          <textarea id="import-csv-text" rows="7" placeholder="João Silva;MG;31999998888|31988887777;joao@rep.com|vendas@rep.com&#10;Maria Santos;SP;11977776666;maria@rep.com"></textarea>
+        </div>
+        <div class="alert alert-danger hidden" id="import-error"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-import-modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-import">Importar Contatos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: DETALHES DO HISTÓRICO ==================== -->
+  <div class="modal-backdrop hidden" id="modal-history-detail" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="history-detail-title">Detalhes do Envio</h3>
+        <button type="button" class="icon-btn" id="btn-close-history-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="card-desc" id="history-detail-meta"></p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Representante</th>
+                <th>Canal</th>
+                <th>Destino</th>
+                <th>Status</th>
+                <th>Detalhe</th>
+              </tr>
+            </thead>
+            <tbody id="history-detail-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary hidden" id="btn-history-retry">Reenviar apenas falhas</button>
+        <button type="button" class="btn btn-primary" id="btn-ok-history-modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
